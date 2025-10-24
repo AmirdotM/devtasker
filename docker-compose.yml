@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  web:
+    build: .  # Build from our Dockerfile
+    ports:
+      - "8000:8000"  # Map host:container ports
+    environment:
+      - DB_NAME=devtasker_db
+      - DB_USER=devtasker_user
+      - DB_PASSWORD=devtasker_pass
+      - DB_HOST=db
+      - DB_PORT=5432
+    volumes:
+      - .:/app  # Mount project dir for live code changes
+    depends_on:
+      - db  # Wait for DB to be ready
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+
+  db:
+    image: postgres:13  # Official PostgreSQL image
+    environment:
+      - POSTGRES_DB=devtasker_db
+      - POSTGRES_USER=devtasker_user
+      - POSTGRES_PASSWORD=devtasker_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # Persist DB data
+
+volumes:
+  postgres_data:  # Named volume for DB persistence

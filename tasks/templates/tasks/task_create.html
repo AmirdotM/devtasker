@@ -1,0 +1,10 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+    <h1>Create a New Task</h1>
+    <form method="post">
+        {% csrf_token %}  <!-- Security token—prevents CSRF, but more on that in Step 2 -->
+        {{ form.as_p }}  <!-- Render form as paragraphs -->
+        <button type="submit">Save</button>
+    </form>
+{% endblock %}

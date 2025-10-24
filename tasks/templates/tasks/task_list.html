@@ -1,0 +1,17 @@
+{% extends 'tasks/base.html' %}  <!-- Inherit from base for consistent layout -->
+
+{% block title %}Task List{% endblock %}
+
+{% block content %}
+    <h1>Ahoy! Yer Tasks Await</h1>
+    <ul>
+        {% for task in tasks %}  <!-- Loop with template tag -->
+            <li>
+                <a href="{% url 'task_detail' pk=task.pk %}">{{ task.title }}</a>  <!-- URL reverse lookup -->
+                {% if task.is_completed %} (Done!) {% endif %}  <!-- Conditional tag -->
+            </li>
+        {% empty %}
+            <li>No tasks yet, ye lazy swab!</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
