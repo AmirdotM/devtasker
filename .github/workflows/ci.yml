@@ -20,8 +20,8 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
+          --health-cmd "pg_isready -U devtasker_user -d devtasker_db"
+          --health-interval 5s
           --health-timeout 5s
           --health-retries 5
 
@@ -42,7 +42,14 @@ jobs:
         DB_PASSWORD: devtasker_pass
         DB_HOST: localhost
         DB_PORT: 5432
-      run: python manage.py migrate
+      run: |
+        python manage.py wait_for_db
+        python manage.py migrate accounts
+        python manage.py migrate tasks
+        python manage.py makemigrations accounts
+        python manage.py makemigrations tasks
+        python manage.py makemigrations
+        python manage.py migrate
     - name: Run tests
       env:
         DB_NAME: devtasker_db

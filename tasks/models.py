@@ -1,17 +1,23 @@
-# tasks/models.py
-from django.db import models  # Import the models module—Django's toolkit for data structures
+from django.db import models
+
+from django.conf import settings
 
 class Task(models.Model):
     """
-    Ahoy! This be our core Task model, like a trusty map in yer e-commerce "Product".
-    It defines the structure: what data we store for each task.
-    Why? So we can persist tasks in the database without writin' raw SQL—Django handles the magic.
+    Task model, linked to CustomUser via settings.AUTH_USER_MODEL.
+    Why? Nullable owner avoids migration conflicts; explicit reference prevents errors.
     """
-    title = models.CharField(max_length=200)  # Short title, up to 200 characters—required by default
-    description = models.TextField(blank=True)  # Longer description, optional (blank=True means it can be empty)
-    due_date = models.DateField(null=True, blank=True)  # Deadline date, can be null in DB or blank in forms
-    is_completed = models.BooleanField(default=False)  # Flag for done/not done—defaults to False, arr!
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    due_date = models.DateField(null=True, blank=True)
+    is_completed = models.BooleanField(default=False)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='tasks',
+        null=True,  # Nullable to ease migration
+        blank=True
+    )
 
     def __str__(self):
-        # This method be a nicety: when ye print a Task, it shows the title instead o' <Task object (1)>
         return self.title

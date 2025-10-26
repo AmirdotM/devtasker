@@ -14,11 +14,14 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-# devtasker/urls.py
 from django.contrib import admin
-from django.urls import path, include  # Include lets us nest app-specific URLs
+from django.urls import path, include
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),  # Built-in admin route—yer data management portal
-    path('', include('tasks.urls')),  # Include our tasks app's URLs at the root—keeps things organized
+    path('admin/', admin.site.urls),
+    path('', include('tasks.urls')),
+    path('accounts/', include('allauth.urls')),
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 ]

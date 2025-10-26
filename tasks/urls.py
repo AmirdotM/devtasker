@@ -1,8 +1,14 @@
-# tasks/urls.py
-from django.urls import path
-from . import views  # Import views from the same app
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from . import views
+
+router = DefaultRouter()
+router.register(r'tasks', views.TaskViewSet)
 
 urlpatterns = [
-    path('', views.task_list, name='task_list'),  # Root URL: lists all tasks
-    path('task/<int:pk>/', views.task_detail, name='task_detail'),  # Detail view with primary key (pk) arg
+    path('', views.task_list, name='task_list'),
+    path('task/<int:pk>/', views.task_detail, name='task_detail'),
+    path('create/', views.task_create, name='task_create'),
+    path('api/', include(router.urls)),  # API endpoints
+    path('api/auth/', include('rest_framework.urls')),  # DRF login/logout
 ]

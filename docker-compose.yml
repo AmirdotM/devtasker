@@ -1,10 +1,8 @@
-version: '3.8'
-
 services:
   web:
-    build: .  # Build from our Dockerfile
+    build: .
     ports:
-      - "8000:8000"  # Map host:container ports
+      - "8000:8000"
     environment:
       - DB_NAME=devtasker_db
       - DB_USER=devtasker_user
@@ -12,21 +10,31 @@ services:
       - DB_HOST=db
       - DB_PORT=5432
     volumes:
-      - .:/app  # Mount project dir for live code changes
+      - .:/app
     depends_on:
-      - db  # Wait for DB to be ready
+      db:
+        condition: service_healthy
     command: >
-      sh -c "python manage.py migrate &&
+      sh -c "python manage.py wait_for_db &&
+             python manage.py migrate accounts &&
+             python manage.py migrate tasks &&
+             python manage.py migrate &&
              python manage.py runserver 0.0.0.0:8000"
+    restart: on-failure
 
   db:
-    image: postgres:13  # Official PostgreSQL image
+    image: postgres:13
     environment:
       - POSTGRES_DB=devtasker_db
       - POSTGRES_USER=devtasker_user
       - POSTGRES_PASSWORD=devtasker_pass
     volumes:
-      - postgres_data:/var/lib/postgresql/data  # Persist DB data
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devtasker_user -d devtasker_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  postgres_data:  # Named volume for DB persistence
+  postgres_data:
