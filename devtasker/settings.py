@@ -68,7 +68,7 @@ DATABASES = {
         'NAME': 'devtasker_db',
         'USER': 'devtasker_user',
         'PASSWORD': 'devtasker_pass',
-        'HOST': 'db',
+        'HOST': os.getenv('DB_HOST', 'db'),  # Uses env var, defaults to 'db'
         'PORT': '5432',
     }
 }
@@ -106,3 +106,14 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Add Google OAuth credentials for social login
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'APP': {
+            'client_id': 'your-client-id',
+            'secret': 'your-client-secret',
+            'key': ''
+        }
+    }
+}

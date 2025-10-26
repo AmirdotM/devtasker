@@ -40,7 +40,7 @@ jobs:
         DB_NAME: devtasker_db
         DB_USER: devtasker_user
         DB_PASSWORD: devtasker_pass
-        DB_HOST: localhost
+        DB_HOST: postgres  # Updated to match service name
         DB_PORT: 5432
       run: |
         python manage.py wait_for_db
@@ -55,6 +55,6 @@ jobs:
         DB_NAME: devtasker_db
         DB_USER: devtasker_user
         DB_PASSWORD: devtasker_pass
-        DB_HOST: localhost
+        DB_HOST: postgres  # Updated to match service name
         DB_PORT: 5432
       run: python manage.py test

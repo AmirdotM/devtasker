@@ -6,6 +6,7 @@ import time
 import psycopg2
 from django.core.management.base import BaseCommand
 from django.db.utils import OperationalError
+import os
 
 class Command(BaseCommand):
     help = 'Wait for the database to be ready before sailin’ on'
@@ -18,11 +19,11 @@ class Command(BaseCommand):
         while attempt <= max_attempts:
             try:
                 conn = psycopg2.connect(
-                    dbname='devtasker_db',
-                    user='devtasker_user',
-                    password='devtasker_pass',
-                    host='db',
-                    port='5432'
+                    dbname=os.getenv('DB_NAME', 'devtasker_db'),
+                    user=os.getenv('DB_USER', 'devtasker_user'),
+                    password=os.getenv('DB_PASSWORD', 'devtasker_pass'),
+                    host=os.getenv('DB_HOST', 'db'),  # Uses env var, defaults to 'db'
+                    port=os.getenv('DB_PORT', '5432')
                 )
                 conn.close()
                 self.stdout.write(self.style.SUCCESS("Database be ready, arr!"))
