@@ -65,11 +65,11 @@ WSGI_APPLICATION = 'devtasker.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'devtasker_db',
-        'USER': 'devtasker_user',
-        'PASSWORD': 'devtasker_pass',
-        'HOST': os.getenv('DB_HOST', 'db'),  # Uses env var, defaults to 'db'
-        'PORT': '5432',
+        'NAME': os.getenv('DB_NAME', 'devtasker_db'),
+        'USER': os.getenv('DB_USER', 'devtasker_user'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'devtasker_pass'),
+        'HOST': os.getenv('DB_HOST', 'db'),  # Defaults to 'db' locally, overridden in CI
+        'PORT': os.getenv('DB_PORT', '5432'),
     }
 }
 

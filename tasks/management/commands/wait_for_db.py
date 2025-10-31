@@ -3,10 +3,10 @@ Arr, a sturdy script to wait for PostgreSQL to be ready!
 Why? Prevents the web service from crashin’ if the DB ain’t up yet.
 """
 import time
+import os
 import psycopg2
 from django.core.management.base import BaseCommand
 from django.db.utils import OperationalError
-import os
 
 class Command(BaseCommand):
     help = 'Wait for the database to be ready before sailin’ on'
@@ -22,7 +22,7 @@ class Command(BaseCommand):
                     dbname=os.getenv('DB_NAME', 'devtasker_db'),
                     user=os.getenv('DB_USER', 'devtasker_user'),
                     password=os.getenv('DB_PASSWORD', 'devtasker_pass'),
-                    host=os.getenv('DB_HOST', 'db'),  # Uses env var, defaults to 'db'
+                    host=os.getenv('DB_HOST', 'db'),  # Defaults to 'db' locally, overridden in CI
                     port=os.getenv('DB_PORT', '5432')
                 )
                 conn.close()
