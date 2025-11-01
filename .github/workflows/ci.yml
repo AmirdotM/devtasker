@@ -42,13 +42,14 @@ jobs:
         DB_PASSWORD: devtasker_pass
         DB_HOST: localhost  # Fixed: GitHub Actions services are on localhost
         DB_PORT: 5432
+        SECRET_KEY: 'dummy-ci-key-for-testing-only-matey'  # Added dummy SECRET_KEY for CI—avoids the empty key error, like a temp patch on a leaky hull. Change it if ye want, but keep it harmless!
       run: |
-        python manage.py wait_for_db  # Reinstate to wait for DB readiness
+        python manage.py wait_for_db
+        python manage.py migrate accounts
+        python manage.py migrate tasks
         python manage.py makemigrations accounts
         python manage.py makemigrations tasks
         python manage.py makemigrations
-        python manage.py migrate accounts
-        python manage.py migrate tasks
         python manage.py migrate
     - name: Run tests
       env:
@@ -57,4 +58,5 @@ jobs:
         DB_PASSWORD: devtasker_pass
         DB_HOST: localhost  # Fixed: GitHub Actions services are on localhost
         DB_PORT: 5432
+        SECRET_KEY: 'dummy-ci-key-for-testing-only-matey'  # Same dummy key for consistency in tests
       run: python manage.py test
