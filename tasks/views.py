@@ -1,10 +1,15 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
-from .models import Task
+from .models import Task, Project
 from .forms import TaskForm
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from .serializers import TaskSerializer
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+from django.utils import timezone
 
 @login_required
 def task_list(request):
@@ -48,3 +53,20 @@ class TaskViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         # Only return tasks for the authenticated user
         return Task.objects.filter(owner=self.request.user)
+    
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def mock_payment(request, project_id):
+    """
+    Arr, a mock payment gateway for 'completing' a project—like checkout in e-commerce!
+    Why? Simulates payment success/failure for testin’, no real connections—just random outcome.
+    """
+    project = get_object_or_404(Project, pk=project_id, owner=request.user)
+    import random  # For mock randomness
+    if random.choice([True, False]):  # 50% success rate for testin’
+        project.is_completed = True
+        project.completed_at = timezone.now()
+        project.save()
+        return Response({'status': 'success', 'message': 'Project completed—payment mocked, arr!'})
+    else:
+        return Response({'status': 'failure', 'message': 'Mock payment failed—try again, matey!'}, status=400)

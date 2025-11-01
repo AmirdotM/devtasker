@@ -11,4 +11,5 @@ urlpatterns = [
     path('create/', views.task_create, name='task_create'),
     path('api/', include(router.urls)),  # API endpoints
     path('api/auth/', include('rest_framework.urls')),  # DRF login/logout
+    path('project/<int:project_id>/checkout/', views.mock_payment, name='mock_payment'),
 ]

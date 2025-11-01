@@ -1,26 +1,24 @@
-# Use official Python image as base—lightweight and reliable
+# Use official Python image—light and reliable
 FROM python:3.11-slim
 
-# Set workin' directory in the container—our ship's hold
+# Set workin’ directory
 WORKDIR /app
 
-# Install system dependencies—build tools for pip packages
+# Install system dependencies for psycopg2 and Gunicorn
 RUN apt-get update && apt-get install -y \
     gcc \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements file first—optimizes caching for faster builds
+# Install Python dependencies
 COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Install Python dependencies—Django and PostgreSQL adapter
-RUN pip install -r requirements.txt
-
-# Copy the rest o’ the project—our entire codebase
+# Copy project files
 COPY . .
 
-# Expose port 8000—where Django sails
-EXPOSE 8000
-
-# Command to run the app—Gunicorn for production-ready servin’
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "devtasker.wsgi:application"]
+# Make release script executable—arr, prepare the cannons!
+RUN chmod +x release.sh
+EXPOSE $port
+# Run release script, then Gunicorn
+CMD ["./release.sh && gunicorn --workers 3 --bind 0.0.0.0:$PORT devtasker.wsgi:application"]

@@ -62,16 +62,18 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'devtasker.wsgi.application'
 
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME', 'devtasker_db'),
-        'USER': os.getenv('DB_USER', 'devtasker_user'),
-        'PASSWORD': os.getenv('DB_PASSWORD', 'devtasker_pass'),
-        'HOST': os.getenv('DB_HOST', 'db'),  # Defaults to 'db' locally, overridden in CI
-        'PORT': os.getenv('DB_PORT', '5432'),
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
     }
 }
+
 
 AUTH_USER_MODEL = 'accounts.User'  # Updated to accounts.User
 
@@ -104,8 +106,7 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 
 # Add Google OAuth credentials for social login
 SOCIALACCOUNT_PROVIDERS = {
@@ -117,3 +118,14 @@ SOCIALACCOUNT_PROVIDERS = {
         }
     }
 }
+
+
+SECRET_KEY = os.getenv('SECRET_KEY')  # Set in Render env vars for security
+
+# Static files for production
+STATIC_URL = 'static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # Collect static files here
+
+# Media files for user uploads
+MEDIA_URL = 'media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
