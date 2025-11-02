@@ -1,91 +1,19 @@
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required
-from .models import Task, Project
-from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
-from .serializers import TaskSerializer
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.response import Response
-from django.utils import timezone
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-from django.urls import reverse_lazy
-from .models import Project, Task
-from .forms import ProjectForm, TaskForm
-@login_required
-def task_list(request):
-    """
-    Only show tasks belongin’ to the logged-in user.
-    Why? Permissions keep data private—security first!
-    """
-    tasks = Task.objects.filter(owner=request.user).order_by('due_date')
-    return render(request, 'tasks/task_list.html', {'tasks': tasks})
+# tasks/views.py  # Arr, the heart of the ship—views be the captains callin’ the shots, handlin’ requests and renderin’ responses like directin’ a battle!
+from django.contrib.auth.decorators import login_required  # For function views, but we'll use mixin for classes—like a guard at the gangplank
+from django.contrib.auth.mixins import LoginRequiredMixin  # Mixin for class views, ensurin’ only logged-in swabs aboard
+from django.shortcuts import render, get_object_or_404, redirect  # Shortcuts like a quick cutlass slash—fetch objects or redirect
+from django.urls import reverse_lazy  # Lazy reverse for class views, like plottin’ a course without rushin’
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView  # Generic classes—the mighty fleet, handlin’ CRUD with grace
+from rest_framework import viewsets  # If ye have APIs, keep 'em; else, ignore like old sea tales
+from rest_framework.permissions import IsAuthenticated  # For API security, like a locked chest
+from .models import Project, Task, Priority  # Import models—like summonin’ the cargo from the hold
+from .forms import ProjectForm, TaskForm  # Assume TaskForm similar to ProjectForm; if not, craft it below
+from .serializers import TaskSerializer  # For APIs, if ye be usin’ 'em
+from rest_framework.decorators import api_view, permission_classes  # For the mock payment API
+from rest_framework.response import Response  # For API responses, like sendin’ a message in a bottle
+import random  # For mock payment randomness, like flippin’ a coin for fate
+from django.utils import timezone  # For timestamps, like markin’ the log with the hour
 
-@login_required
-def task_detail(request, pk):
-    task = get_object_or_404(Task, pk=pk, owner=request.user)
-    return render(request, 'tasks/task_detail.html', {'task': task})
-
-@login_required
-def task_create(request):
-    if request.method == 'POST':
-        form = TaskForm(request.POST)
-        if form.is_valid():
-            task = form.save(commit=False)
-            task.owner = request.user  # Set owner
-            task.save()
-            return redirect('task_list')
-    else:
-        form = TaskForm()
-    return render(request, 'tasks/task_create.html', {'form': form})
-
-
-
-
-class TaskViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint for tasks—CRUD via REST.
-    Why? ViewSets simplify API logic, auto-handlin’ list, detail, etc.
-    """
-    serializer_class = TaskSerializer
-    permission_classes = [IsAuthenticated]
-    queryset = Task.objects.all()
-
-    def get_queryset(self):
-        # Only return tasks for the authenticated user
-        return Task.objects.filter(owner=self.request.user)
-    
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def mock_payment(request, project_id):
-    """
-    Arr, a mock payment gateway for 'completing' a project—like checkout in e-commerce!
-    Why? Simulates payment success/failure for testin’, no real connections—just random outcome.
-    """
-    project = get_object_or_404(Project, pk=project_id, owner=request.user)
-    import random  # For mock randomness
-    if random.choice([True, False]):  # 50% success rate for testin’
-        project.is_completed = True
-        project.completed_at = timezone.now()
-        project.save()
-        return Response({'status': 'success', 'message': 'Project completed—payment mocked, arr!'})
-    else:
-        return Response({'status': 'failure', 'message': 'Mock payment failed—try again, matey!'}, status=400)
-    
-class ProjectListView(ListView):
-    """
-    Arr, lists projects for the logged-in user—like spyin’ yer treasure chests from the crow's nest!
-    Why? Uses class-based view for simplicity, filters by owner for security.
-    """
-    model = Project
-    template_name = 'tasks/project_list.html'  # Points to our new template
-    context_object_name = 'projects'  # What we call the list in template, like namin’ the cargo
-
-    def get_queryset(self):
-        return Project.objects.filter(owner=self.request.user)  # Only yer projects, arr—no stealin’!
-
-# Similar for ProjectDetailView, ProjectCreateView, etc. (use success_url=reverse_lazy('project_list'))
 class ProjectCreateView(CreateView):
     model = Project
     form_class = ProjectForm
@@ -95,3 +23,146 @@ class ProjectCreateView(CreateView):
     def form_valid(self, form):
         form.instance.owner = self.request.user  # Assign owner, like claimin’ a new island
         return super().form_valid(form)
+
+class ProjectListView(LoginRequiredMixin, ListView):
+    """
+    Arr, lists projects for the logged-in user—like spyin’ yer treasure chests from the crow's nest!
+    Why? Filters by owner to keep it private, uses ListView's magic to fetch and paginate like a well-organized manifest.
+    """
+    model = Project  # Ties to Project model, auto-fetchin’ all like haulin’ in the net
+    template_name = 'tasks/project_list.html'  # Our fancy template, renderin’ the list with Bootstrap flair
+    context_object_name = 'projects'  # Renames the queryset in template—'projects' instead of 'object_list', clearer like a labeled map
+    paginate_by = 10  # Pages 'em 10 per view, like dividin’ the loot to avoid overload
+
+    def get_queryset(self):
+        # Arr, custom queryset—only yer own projects, filtered by user like a secret code
+        return Project.objects.filter(owner=self.request.user).order_by('-created_at')  # Newest first, like fresh plunder on top
+
+class ProjectDetailView(LoginRequiredMixin, DetailView):
+    """
+    Arr, details a single project—like openin’ a chest to count the gold!
+    Why? DetailView auto-fetches by pk, ensures ownership to prevent spyin’, renders with context for tasks inside.
+    """
+    model = Project  # Links to Project, fetchin’ by pk like a key to a lock
+    template_name = 'tasks/project_detail.html'  # Create this template similar to list, showin’ title, desc, and related tasks table
+    context_object_name = 'project'  # Names the object in template, clear as a bell
+
+    def get_queryset(self):
+        # Security hook—only yer own, or 404 like a hidden cove
+        return Project.objects.filter(owner=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        # Arr, extra context—like addin’ tasks to the detail view, showin’ the cargo in the chest
+        context = super().get_context_data(**kwargs)
+        context['tasks'] = self.object.tasks.all()  # Related tasks via reverse relation, ordered perhaps by due_date
+        return context
+
+class ProjectUpdateView(LoginRequiredMixin, UpdateView):
+    """
+    Arr, updates a project—like mendin’ a sail after a storm!
+    Why? UpdateView handles form renderin’ and savin’, auto-populates with instance data, ensures ownership.
+    """
+    model = Project
+    form_class = ProjectForm  # Our form, validatin’ inputs like a strict bosun
+    template_name = 'tasks/project_form.html'  # Reuse form template for create/update, with {% if object %}Edit{% else %}Create{% endif %} in title
+    success_url = reverse_lazy('project_list')  # Redirect to list after save, like returnin’ to port
+
+    def get_queryset(self):
+        return Project.objects.filter(owner=self.request.user)  # Only yers to edit, arr!
+
+class ProjectDeleteView(LoginRequiredMixin, DeleteView):
+    """
+    Arr, deletes a project—like scuttlin’ a leaky boat!
+    Why? DeleteView handles confirmation and removal, ensures ownership to avoid foul play.
+    """
+    model = Project
+    template_name = 'tasks/project_confirm_delete.html'  # Simple template with "Are ye sure?" and form POST for delete
+    success_url = reverse_lazy('project_list')  # Back to list after the deed
+
+    def get_queryset(self):
+        return Project.objects.filter(owner=self.request.user)  # Only yers to delete, like burnin’ yer own map
+
+# Task Views – The Product Pirates, Handlin’ Individual Tasks Like Items in a Cart
+# (Similar structure, arr—consistency be key, like matchin’ yer crew's uniforms!)
+
+class TaskListView(LoginRequiredMixin, ListView):
+    """
+    Arr, lists tasks for the logged-in user—like listin’ yer daily plunder!
+    Why? Filters by owner, perhaps by project if filtered, uses ListView for pagin’ and simplicity.
+    """
+    model = Task
+    template_name = 'tasks/task_list.html'
+    context_object_name = 'tasks'
+    paginate_by = 10
+
+    def get_queryset(self):
+        return Task.objects.filter(owner=self.request.user).order_by('due_date')  # Due soon first, like prioritizin’ raids
+
+class TaskDetailView(LoginRequiredMixin, DetailView):
+    """
+    Arr, details a single task—like inspectin’ a shiny dubloon!
+    Why? Shows all fields, ensures ownership.
+    """
+    model = Task
+    template_name = 'tasks/task_detail.html'
+    context_object_name = 'task'
+
+    def get_queryset(self):
+        return Task.objects.filter(owner=self.request.user)
+
+class TaskCreateView(LoginRequiredMixin, CreateView):
+    """
+    Arr, creates a new task—like craftin’ a new cutlass!
+    Why? Form handlin’, auto-assigns owner.
+    """
+    model = Task
+    form_class = TaskForm
+    template_name = 'tasks/task_form.html'
+    success_url = reverse_lazy('task_list')
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user  # Claim it as yers, arr!
+        return super().form_valid(form)
+
+class TaskUpdateView(LoginRequiredMixin, UpdateView):
+    """
+    Arr, updates a task—like sharpenin’ an old blade!
+    Why? Edits fields, ensures ownership.
+    """
+    model = Task
+    form_class = TaskForm
+    template_name = 'tasks/task_form.html'
+    success_url = reverse_lazy('task_list')
+
+    def get_queryset(self):
+        return Task.objects.filter(owner=self.request.user)
+
+class TaskDeleteView(LoginRequiredMixin, DeleteView):
+    """
+    Arr, deletes a task—like tossin’ a bad apple overboard!
+    Why? Confirmation, removal, ownership check.
+    """
+    model = Task
+    template_name = 'tasks/task_confirm_delete.html'
+    success_url = reverse_lazy('task_list')
+
+    def get_queryset(self):
+        return Task.objects.filter(owner=self.request.user)
+
+# Arr, the mock_payment view from before—keep it for the API checkout, testin’ completion like a e-commerce wager
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def mock_payment(request, project_id):
+    """
+    Arr, a mock payment gateway for 'completing' a project—like checkout in e-commerce!
+    Why? Simulates payment success/failure for testin’, no real connections—just random outcome.
+    """
+    project = get_object_or_404(Project, pk=project_id, owner=request.user)
+    import random  # For mock randomness, like flippin’ a coin
+    if random.choice([True, False]):  # 50% success rate for testin’
+        project.is_completed = True
+        project.completed_at = timezone.now()
+        project.save()
+        return Response({'status': 'success', 'message': 'Project completed—payment mocked, arr!'})
+    else:
+        return Response({'status': 'failure', 'message': 'Mock payment failed—try again, matey!'}, status=400)
