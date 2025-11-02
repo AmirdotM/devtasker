@@ -166,3 +166,29 @@ def mock_payment(request, project_id):
         return Response({'status': 'success', 'message': 'Project completed—payment mocked, arr!'})
     else:
         return Response({'status': 'failure', 'message': 'Mock payment failed—try again, matey!'}, status=400)
+    
+
+
+# Arr, the TaskViewSet—the DRF powerhouse for API CRUD on tasks, like a cannon battery firin’ on all cylinders!
+class TaskViewSet(viewsets.ModelViewSet):
+    """
+    Arr, the API viewset for tasks—like a crow's nest overlookin’ the seas, handlin’ list/create/update/delete with DRF magic!
+    Why? ModelViewSet auto-provides the full CRUD suite, serializes with TaskSerializer for JSON treasure, and filters by owner for security—preventin’ other pirates from spyin’ yer tasks.
+    This fixes the AttributeError by givin’ the router what it be callin’ for, like deliverin’ the rum to a thirsty crew.
+    """
+    serializer_class = TaskSerializer  # The alchemist that turns Task models to JSON and back, handlin’ validation like a strict quartermaster
+    permission_classes = [IsAuthenticated]  # Only authenticated users—arr, no anonymous swabs allowed aboard this API!
+
+    def get_queryset(self):
+        """
+        Arr, custom queryset—fetches only the logged-in user's tasks, ordered by due date like prioritizin’ raids.
+        Why? Security first; without this, any rogue could list all tasks—bad as a hole in the hull!
+        """
+        return Task.objects.filter(owner=self.request.user).order_by('due_date')  # Yer tasks only, sorted for urgency, arr!
+
+    def perform_create(self, serializer):
+        """
+        Arr, overrides create to auto-assign the owner—like stampin’ yer name on newly plundered gold.
+        Why? Ensures every task be claimed by the user, preventin’ orphan tasks floatin’ in the database like derelict wrecks.
+        """
+        serializer.save(owner=self.request.user)  # Saves with owner set, smooth as a well-oiled winch
