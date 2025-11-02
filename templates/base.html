@@ -26,7 +26,7 @@
                             <a class="nav-link" href="{% url 'project_list' %}">Projects</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                            <a class="nav-link" href="{% url 'account_logout' %}">Logout</a>  {# Fixed! 'account_logout' be allauth's name for logout, not 'logout'—arr, that's the mismatch that sank the test, like callin’ the wrong sail in a storm! Why? Allauth overrides Django's default logout to handle its own sessions, keepin’ things tidy as a ship's log. #}
                         </li>
                     {% else %}
                         <li class="nav-item">

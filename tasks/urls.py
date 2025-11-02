@@ -1,24 +1,26 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
-from .views import *
-from . import views
+# tasks/urls.py  # Arr, this be the map room—defines URL patterns like ports on a chart, connectin’ requests to views!
+from django.urls import path, include  # Include for nestin’ routers, like hidin’ a map inside another
+from rest_framework.routers import DefaultRouter  # DRF router for API magic, auto-generatin’ paths like a spellbook
+from . import views  # Import yer views—fetch the crew!
 
-router = DefaultRouter()
-router.register(r'tasks', views.TaskViewSet , basename='task')
+router = DefaultRouter()  # The router be a clever contraption, buildin’ API routes without manual labor
+router.register(r'tasks', views.TaskViewSet, basename='task')  # Registers tasks—basename 'task' tells it how to name URLs, like labelin’ yer rum barrels
 
 urlpatterns = [
-# Project routes—like main harbors for yer e-commerce flair (projects as carts)
-    path('projects/', ProjectListView.as_view(), name='project_list'),  # List view—spy all yer projects, filtered by user like a private ledger
-    path('project/<int:pk>/', ProjectDetailView.as_view(), name='project_detail'),  # Detail—zoom in on one project, with pk as the key, like openin’ a chest
-    path('project/create/', ProjectCreateView.as_view(), name='project_create'),  # Create—new project form, success redirects to list like returnin’ to port
-    path('project/<int:pk>/update/', ProjectUpdateView.as_view(), name='project_update'),  # Update—edit form, pk ensures ye own it, security like a locked hold
-    path('project/<int:pk>/delete/', ProjectDeleteView.as_view(), name='project_delete'),  # Delete—scuttle a project, with confirmation to avoid regrets
-    path('project/<int:project_id>/checkout/', mock_payment, name='mock_payment'),  # Mock payment—POST here to "pay" and complete, testin’ without real gold
+    # API nest—include the router at /api/, like a hidden cove for JSON treasures
+    path('api/', include(router.urls)),  # Now /api/tasks/ works for list, /api/tasks/1/ for detail—arr, this fixes the 404 in test_api_task_list (line 43), where the client gets /api/tasks/ and expects 200, but was hittin’ empty air!
 
-    # Task routes—similar to projects, for consistency like matchin’ sails on a fleet
-    path('', TaskListView.as_view(), name='task_list'),  # Root URL for tasks, like the main deck
-    path('task/<int:pk>/', TaskDetailView.as_view(), name='task_detail'),
-    path('task/create/', TaskCreateView.as_view(), name='task_create'),
-    path('task/<int:pk>/update/', TaskUpdateView.as_view(), name='task_update'),
-    path('task/<int:pk>/delete/', TaskDeleteView.as_view(), name='task_delete'),
+    # Yer HTML view paths—keep 'em separate from API, like dividin’ the deck from the hold
+    path('projects/', views.ProjectListView.as_view(), name='project_list'),
+    path('project/<int:pk>/', views.ProjectDetailView.as_view(), name='project_detail'),
+    path('project/create/', views.ProjectCreateView.as_view(), name='project_create'),
+    path('project/<int:pk>/update/', views.ProjectUpdateView.as_view(), name='project_update'),
+    path('project/<int:pk>/delete/', views.ProjectDeleteView.as_view(), name='project_delete'),
+    path('project/<int:project_id>/checkout/', views.mock_payment, name='mock_payment'),
+
+    path('', views.TaskListView.as_view(), name='task_list'),
+    path('task/<int:pk>/', views.TaskDetailView.as_view(), name='task_detail'),
+    path('task/create/', views.TaskCreateView.as_view(), name='task_create'),
+    path('task/<int:pk>/update/', views.TaskUpdateView.as_view(), name='task_update'),
+    path('task/<int:pk>/delete/', views.TaskDeleteView.as_view(), name='task_delete'),
 ]
