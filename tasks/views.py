@@ -178,7 +178,7 @@ class TaskViewSet(viewsets.ModelViewSet):
     """
     serializer_class = TaskSerializer  # The alchemist that turns Task models to JSON and back, handlin’ validation like a strict quartermaster
     permission_classes = [IsAuthenticated]  # Only authenticated users—arr, no anonymous swabs allowed aboard this API!
-
+    queryset = Task.objects.all()  # Fetch all tasks, like a pirate's treasure map
     def get_queryset(self):
         """
         Arr, custom queryset—fetches only the logged-in user's tasks, ordered by due date like prioritizin’ raids.

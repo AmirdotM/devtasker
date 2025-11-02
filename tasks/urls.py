@@ -4,7 +4,7 @@ from .views import *
 from . import views
 
 router = DefaultRouter()
-router.register(r'tasks', views.TaskViewSet)
+router.register(r'tasks', views.TaskViewSet , basename='task')
 
 urlpatterns = [
 # Project routes—like main harbors for yer e-commerce flair (projects as carts)
