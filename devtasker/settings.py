@@ -9,7 +9,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SECRET_KEY = os.getenv("SECRET_KEY", "insecure-key-for-dev")
 
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = ['*']
 
@@ -44,11 +44,12 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'devtasker.urls'
 
+# Templates setup—arr, where we paint the canvas with HTML and Bootstrap flair!
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
-        'APP_DIRS': True,
+        'DIRS': [os.path.join(BASE_DIR, 'templates')],  # Add a global templates dir for base.html, like a shared hold for all apps
+        'APP_DIRS': True,  # Search in app templates folders, e.g., tasks/templates/tasks
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
@@ -59,6 +60,7 @@ TEMPLATES = [
         },
     },
 ]
+
 
 WSGI_APPLICATION = 'devtasker.wsgi.application'
 
@@ -122,10 +124,21 @@ SOCIALACCOUNT_PROVIDERS = {
 
 SECRET_KEY = os.getenv('SECRET_KEY')  # Set in Render env vars for security
 
-# Static files for production
-STATIC_URL = 'static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # Collect static files here
-
 # Media files for user uploads
 MEDIA_URL = 'media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# Email backend for production/testin’—console for dummy sends, like scribblin’ letters in a journal
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # Switches to console for testin’, no real SMTP needed—arr, keeps verification flowin’ without connection woes!
+
+# For real emails later (e.g., SendGrid), swap to 'django.core.mail.backends.smtp.EmailBackend' with env vars
+# EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.sendgrid.net')
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
+# EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
+
+# Static files setup—Render serves from STATIC_ROOT after collectstatic
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # Where collectstatic dumps the files, like a treasure hoard
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]  # Yer app's static dirs, if any—like extra chests of gold

@@ -1,0 +1,79 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script>{% extends "base.html" %}
+
+{% block title %}Projects – Yer Task Treasuries!{% endblock %}
+
+{% block content %}
+    <h2>Arr, Yer Projects!</h2>
+    <a href="{% url 'project_create' %}" class="btn btn-primary mb-3">Create New Project</a>  {# Link to create view, like addin’ a new chest #}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Created</th>
+                <th>Completed</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}  {# Loop through projects like inspectin’ the cargo #}
+                <tr>
+                    <td>{{ project.title }}</td>
+                    <td>{{ project.description|truncatewords:10 }}</td>  {# Truncate for brevity, like summarizin’ a tale #}
+                    <td>{{ project.created_at|date:"Y-m-d" }}</td>
+                    <td>{% if project.is_completed %}Aye, {{ project.completed_at|date:"Y-m-d" }}{% else %}Nay{% endif %}</td>
+                    <td>
+                        <a href="{% url 'project_detail' pk=project.pk %}" class="btn btn-info btn-sm">View</a>
+                        <a href="{% url 'project_update' pk=project.pk %}" class="btn btn-warning btn-sm">Update</a>
+                        <a href="{% url 'project_delete' pk=project.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        <form action="{% url 'mock_payment' project_id=project.pk %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm">Checkout (Mock Pay)</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No projects yet, ye lazy swab—create one!</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

@@ -1,18 +1,79 @@
-{% extends 'tasks/base.html' %}
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
 
-{% block title %}Task List{% endblock %}
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script>{% extends "base.html" %}
+
+{% block title %}Tasks – Yer Daily Plunder!{% endblock %}
 
 {% block content %}
-    <h1>Ahoy! Yer Tasks Await</h1>
-    <ul>
-        {% for task in tasks %}
-            <li>
-                <a href="{% url 'task_detail' pk=task.pk %}">{{ task.title|safe }}</a>  <!-- Use |safe cautiously -->
-                {% if task.is_completed %} (Done!) {% endif %}
-            </li>
-        {% empty %}
-            <li>No tasks yet, ye lazy swab!</li>
-        {% endfor %}
-    </ul>
-    <a href="{% url 'task_create' %}">Create Task</a>
+    <h2>Arr, Yer Tasks!</h2>
+    <a href="{% url 'task_create' %}" class="btn btn-primary mb-3">Create New Task</a>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Due Date</th>
+                <th>Priority</th>
+                <th>Project</th>
+                <th>Completed</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+                <tr>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.description|truncatewords:10 }}</td>
+                    <td>{{ task.due_date|date:"Y-m-d" or "No due date" }}</td>
+                    <td>{{ task.priority.name or "No priority" }}</td>
+                    <td>{{ task.project.title or "No project" }}</td>
+                    <td>{% if task.is_completed %}Aye{% else %}Nay{% endif %}</td>
+                    <td>
+                        <a href="{% url 'task_detail' pk=task.pk %}" class="btn btn-info btn-sm">View</a>
+                        <a href="{% url 'task_update' pk=task.pk %}" class="btn btn-warning btn-sm">Update</a>
+                        <a href="{% url 'task_delete' pk=task.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">No tasks yet—time to plunder some duties!</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 {% endblock %}

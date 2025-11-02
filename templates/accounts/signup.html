@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Signup – Join the Crew!{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2 class="text-center mb-4">Arr, Join DevTasker Crew!</h2>
+            <form method="post" class="border p-4 rounded bg-light">
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ form.username.label_tag }}  {# Django's form field label, like namin’ a cannon #}
+                    {{ form.username|add_class:"form-control" }}  {# Add Bootstrap class for style—makes inputs pretty as a polished cutlass #}
+                    {{ form.username.errors }}  {# Shows errors like red flags if input be foul #}
+                </div>
+                <div class="mb-3">
+                    {{ form.email.label_tag }}
+                    {{ form.email|add_class:"form-control" }}
+                    {{ form.email.errors }}
+                </div>
+                <div class="mb-3">
+                    {{ form.password1.label_tag }}
+                    {{ form.password1|add_class:"form-control" }}
+                    {{ form.password1.errors }}
+                </div>
+                <div class="mb-3">
+                    {{ form.password2.label_tag }}
+                    {{ form.password2|add_class:"form-control" }}
+                    {{ form.password2.errors }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Signup, Matey!</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
