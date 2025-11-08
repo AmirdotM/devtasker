@@ -1,0 +1,37 @@
+<!-- templates/tasks/project_detail.html -->
+<!-- Arr, project details—like inspectin' the cargo! Includes related tasks in a sub-table. -->
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }} - Details{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">{{ project.title }}</h1>
+    <p><strong>Description:</strong> {{ project.description }}</p>
+    <p><strong>Created:</strong> {{ project.created_at|date:"Y-m-d" }}</p>
+    <p><strong>Completed:</strong> {% if project.is_completed %}Aye, at {{ project.completed_at|date:"Y-m-d" }}{% else %}Nay{% endif %}</p>
+    
+    <h2 class="mt-4">Tasks in This Project</h2>
+    {% if tasks %}
+        <table class="table table-striped">
+            <!-- Similar table as task_list, but scoped to project tasks -->
+            <thead><tr><th>Title</th><th>Due Date</th><th>Completed?</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for task in tasks %}
+                    <tr>
+                        <td>{{ task.title }}</td>
+                        <td>{{ task.due_date|date:"Y-m-d" }}</td>
+                        <td>{% if task.is_completed %}Aye{% else %}Nay{% endif %}</td>
+                        <td>
+                            <a href="{% url 'task_detail' pk=task.pk %}" class="btn btn-info btn-sm">View</a>
+                            <!-- Edit/delete links as before -->
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No tasks yet—add some, matey!</p>
+    {% endif %}
+    
+    <a href="{% url 'project_list' %}" class="btn btn-secondary">Back to Projects</a>
+{% endblock %}

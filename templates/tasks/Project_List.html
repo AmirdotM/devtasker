@@ -1,0 +1,44 @@
+<!-- templates/tasks/project_list.html -->
+<!-- Arr, the projects showcase—like a map o' conquests! Lists 'em with actions, paginated if many. -->
+{% extends 'base.html' %}
+
+{% block title %}Project List - Yer Grand Schemes{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Yer Projects, Captain!</h1>
+    <a href="{% url 'project_create' %}" class="btn btn-primary mb-3">Create New Project</a>
+    
+    {% if projects %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Created</th>
+                    <th>Completed?</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                    <tr>
+                        <td>{{ project.title }}</td>
+                        <td>{{ project.description|truncatewords:10 }}</td>  <!-- Truncate long descs, like shortenin' a yarn -->
+                        <td>{{ project.created_at|date:"Y-m-d" }}</td>
+                        <td>{% if project.is_completed %}Aye{% else %}Nay{% endif %}</td>
+                        <td>
+                            <a href="{% url 'project_detail' pk=project.pk %}" class="btn btn-info btn-sm">View</a>
+                            <a href="{% url 'project_update' pk=project.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="{% url 'project_delete' pk=project.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                            {% if not project.is_completed %}
+                                <a href="{% url 'mock_payment' project_id=project.pk %}" class="btn btn-success btn-sm">Checkout</a>  <!-- Mock payment link, like payin' the toll -->
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No projects—start plottin', arr!</p>
+    {% endif %}
+{% endblock %}

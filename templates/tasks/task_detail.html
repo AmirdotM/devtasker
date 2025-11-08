@@ -1,0 +1,16 @@
+<!-- templates/tasks/task_detail.html -->
+<!-- Arr, task inspection—like eyein' a map fer hidden X! -->
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }} - Details{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">{{ task.title }}</h1>
+    <p><strong>Description:</strong> {{ task.description }}</p>
+    <p><strong>Due Date:</strong> {{ task.due_date|date:"Y-m-d" }}</p>
+    <p><strong>Completed:</strong> {% if task.is_completed %}Aye{% else %}Nay{% endif %}</p>
+    <p><strong>Priority:</strong> {{ task.priority.name|default:"None" }}</p>  <!-- If priority set -->
+    <p><strong>Project:</strong> {% if task.project %}{{ task.project.title }}{% else %}None{% endif %}</p>
+    
+    <a href="{% url 'task_list' %}" class="btn btn-secondary">Back to Tasks</a>
+{% endblock %}

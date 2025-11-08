@@ -1,52 +1,54 @@
+<!-- templates/base.html -->
+<!-- Arr, the base template—the sturdy keel o' yer site! Why? All pages extend this, inheritin' Bootstrap, navbar, and structure like a family o' pirates sharin' the code. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}DevTasker – Arr, Task Management Treasure!{% endblock %}</title>
-    <!-- Bootstrap CDN for quick, responsive style—like a fancy coat on a pirate, makin’ everything look sharp without sweat! -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    {% block extra_css %}{% endblock %}  <!-- Hook for page-specific CSS, like addin’ a hat to the outfit -->
+    <title>{% block title %}Pirate Task Manager{% endblock %}</title>  <!-- Block for page-specific titles, like namin' each island -->
+    <!-- Bootstrap CDN—quick 'n easy, loadin' styles like haulin' in supplies from afar -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Optional: Custom CSS link if ye add a static file later, arr! -->
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Navbar – the ship's wheel, navigatin’ users through login, tasks, projects, and logout like ports on a map -->
+    <!-- Navbar: The crow's nest menu—links to key pages, with auth checks like a watchful parrot -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="/">DevTasker</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <a class="navbar-brand" href="{% url 'task_list' %}">Pirate Task Manager</a>  <!-- Home link to landing/tasks -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    {% if user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'task_list' %}">Tasks</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'project_list' %}">Projects</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'account_logout' %}">Logout</a>  {# Fixed! 'account_logout' be allauth's name for logout, not 'logout'—arr, that's the mismatch that sank the test, like callin’ the wrong sail in a storm! Why? Allauth overrides Django's default logout to handle its own sessions, keepin’ things tidy as a ship's log. #}
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'account_login' %}">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'account_signup' %}">Signup</a>
-                        </li>
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'project_list' %}">Projects</a></li>  <!-- Projects page link -->
+                    <li class="nav-item"><a class="nav-link" href="{% url 'task_list' %}">Tasks</a></li>  <!-- Tasks/landing link -->
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}  <!-- Logged in? Show logout and username, like welcomin' the captain -->
+                        <li class="nav-item"><span class="nav-link">Ahoy, {{ user.username }}!</span></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'account_logout' %}">Logout</a></li>
+                    {% else %}  <!-- Not aboard? Login/signup links, invitin' new swabs -->
+                        <li class="nav-item"><a class="nav-link" href="{% url 'account_login' %}">Login</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'account_signup' %}">Signup</a></li>
                     {% endif %}
                 </ul>
             </div>
         </div>
     </nav>
-
-    <div class="container mt-4">
-        {% block content %}{% endblock %}  <!-- The main hold—child templates fill this with their cargo, like tasks or forms -->
+    
+    <!-- Main content block: Where each page pours its heart, like fillin' the hold with gold -->
+    <div class="container mt-4">  <!-- Bootstrap container for centered, padded content -->
+        {% block content %}
+        {% endblock %}
     </div>
-
-    <!-- Bootstrap JS for interactive flair, like popups or toggles—arr, makes the navbar dance! -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    {% block extra_js %}{% endblock %}  <!-- Hook for page-specific JS, like addin’ a parrot to the shoulder -->
+    
+    <!-- Footer: Simple wave goodbye, with Bootstrap JS for interactivity like dropdowns -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <p>Arr, crafted by xAI pirates &copy; {% now "Y" %}</p>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}  <!-- For page-specific scripts, if ye need 'em -->
 </body>
 </html>

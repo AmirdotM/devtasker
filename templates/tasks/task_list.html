@@ -1,0 +1,39 @@
+<!-- templates/tasks/task_list.html -->
+<!-- Arr, the landing page—home port showin' tasks! Extends base for consistency, lists tasks in a table like inventoryin' the hold. -->
+{% extends 'base.html' %}
+
+{% block title %}Task List - Yer Daily Quests{% endblock %}  <!-- Custom title, poetic 'n clear -->
+
+{% block content %}
+    <h1 class="mb-4">Ahoy! Yer Tasks Await, Matey!</h1>  <!-- Welcomin' header with flair -->
+    <a href="{% url 'task_create' %}" class="btn btn-primary mb-3">Create New Task, Arr!</a>  <!-- Create button, like settin' sail on a new adventure -->
+    
+    {% if tasks %}  <!-- If tasks exist, show the table; else, a gentle nudge -->
+        <table class="table table-striped">  <!-- Bootstrap table—striped for easy readin' -->
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Due Date</th>
+                    <th>Completed?</th>
+                    <th>Actions</th>  <!-- Column for buttons, like tools in a chest -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}  <!-- Loop o'er tasks, renderin' each row like listin' crew members -->
+                    <tr>
+                        <td>{{ task.title }}</td>
+                        <td>{{ task.due_date|date:"Y-m-d" }}</td>  <!-- Format date nicely, arr! -->
+                        <td>{% if task.is_completed %}Aye{% else %}Nay{% endif %}</td>  <!-- Pirate yes/no for fun -->
+                        <td>
+                            <a href="{% url 'task_detail' pk=task.pk %}" class="btn btn-info btn-sm">View</a>
+                            <a href="{% url 'task_update' pk=task.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="{% url 'task_delete' pk=task.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No tasks yet—time to chart some courses, swab!</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+<!-- templates/tasks/project_form.html -->
+<!-- Arr, the form fer projects—like a scroll to inscribe yer plans! Reusable fer create/update. -->
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit{% else %}Create{% endif %} Project{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">{% if object %}Edit Yer Project{% else %}Create a New Project{% endif %}</h1>
+    <form method="post">  <!-- POST to view, with CSRF -->
+        {% csrf_token %}
+        {{ form.as_p }}  <!-- Form as paragraphs; Bootstrap classes already in widgets -->
+        <button type="submit" class="btn btn-primary">Save, Arr!</button>
+    </form>
+    <a href="{% url 'project_list' %}" class="btn btn-secondary mt-2">Cancel</a>
+{% endblock %}

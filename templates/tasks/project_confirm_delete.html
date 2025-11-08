@@ -1,0 +1,15 @@
+<!-- templates/tasks/project_confirm_delete.html -->
+<!-- Arr, the deletion warnin'—like askin' if ye really want to scuttle the ship! -->
+{% extends 'base.html' %}
+
+{% block title %}Delete Project{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Delete {{ object.title }}?</h1>
+    <p>Arr ye sure? This be permanent, like sinkin' to Davy Jones!</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Aye, Delete</button>
+        <a href="{% url 'project_list' %}" class="btn btn-secondary">Nay, Back</a>
+    </form>
+{% endblock %}

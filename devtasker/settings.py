@@ -138,6 +138,12 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # Switches to 
 # EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 # EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 
+# Django Allauth settings
+ACCOUNT_EMAIL_REQUIRED = True  # Still require email, like askin’ for a name before joinin’ the crew
+ACCOUNT_EMAIL_VERIFICATION = os.getenv('ACCOUNT_EMAIL_VERIFICATION', 'none')  # For real emails, change to 'mandatory'
+LOGIN_REDIRECT_URL = '/'  # Redirect after login—back to the main deck
+LOGOUT_REDIRECT_URL = '/'  # After logout—same, like washin’ ashore after a voyage
+
 # Static files setup—Render serves from STATIC_ROOT after collectstatic
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # Where collectstatic dumps the files, like a treasure hoard
