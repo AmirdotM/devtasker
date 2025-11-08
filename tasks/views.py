@@ -110,19 +110,34 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
     def get_queryset(self):
         return Task.objects.filter(owner=self.request.user)
 
+# tasks/views.py  # ... existin' imports and other views ...
+
 class TaskCreateView(LoginRequiredMixin, CreateView):
     """
-    Arr, creates a new task—like craftin’ a new cutlass!
-    Why? Form handlin’, auto-assigns owner.
+    Arr, the view for craftin' a new task—like forgin' a quest in the captain's log!
+    Why? CreateView auto-renders form on GET, saves on POST—mixin requires login, success_url redirects like a favorable wind.
     """
-    model = Task
-    form_class = TaskForm
-    template_name = 'tasks/task_form.html'
-    success_url = reverse_lazy('task_list')
+    model = Task  # The model we're buildin', like the ship's blueprint
+    form_class = TaskForm  # Yer form, validatin' fields like a bosun inspectin' ropes
+    template_name = 'tasks/task_form.html'  # The template with form.as_p—yer frontend canvas
+    success_url = reverse_lazy('task_list')  # Back to list after save, like dockin' after a voyage
 
     def form_valid(self, form):
-        form.instance.owner = self.request.user  # Claim it as yers, arr!
-        return super().form_valid(form)
+        """
+        Arr, overrides to set owner—like signin' yer name on the manifest!
+        Why? Ensures the task be tied to the user, avoidin' orphan entries driftin' in the DB like lost bottles.
+        """
+        form.instance.owner = self.request.user  # Claims it as yers, arr—fixes any null owner errors on submit
+        return super().form_valid(form)  # Proceeds with save, smooth as a calm sea
+
+    def get_form_kwargs(self):
+        """
+        Arr, optional override—passes extra context to form, like filterin' projects to user's own.
+        Why? If TaskForm has project field, this limits choices to yer projects, like keepin' the map to yer treasures.
+        """
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user  # Pass user to form for queryset filterin' (if ye customize TaskForm init)
+        return kwargs
 
 class TaskUpdateView(LoginRequiredMixin, UpdateView):
     """

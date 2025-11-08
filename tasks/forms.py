@@ -2,15 +2,33 @@
 from django import forms
 from .models import *
 
+# tasks/forms.py  # ... existin' imports ...
+
 class TaskForm(forms.ModelForm):
     """
-    ModelForm: Auto-generates form from model—validates input like ensurin' title ain't empty.
-    Why? Handles validation without manual checks, savin' ye time.
+    Form for Task—validates like a strict lookout!
+    Why? Bootstrap widgets for style, custom init for filterin' projects by user.
     """
     class Meta:
         model = Task
-        fields = ['title', 'description', 'due_date', 'is_completed']  # Which fields to include
+        fields = ['title', 'description', 'due_date', 'priority', 'project']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'due_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'priority': forms.Select(attrs={'class': 'form-control'}),
+            'project': forms.Select(attrs={'class': 'form-control'}),
+        }
 
+    def __init__(self, *args, **kwargs):
+        """
+        Arr, custom init—filters project choices to user's own, like hidin' foreign maps!
+        Why? Passed 'user' from view's get_form_kwargs, ensures ownership in dropdown.
+        """
+        user = kwargs.pop('user', None)  # Grab user from view, like catchin' a thrown rope
+        super().__init__(*args, **kwargs)
+        if user:
+            self.fields['project'].queryset = Project.objects.filter(owner=user)  # Only yers, arr!
 from django import forms
 from .models import Project  # Import our Project model, like summonin’ the ship from the harbor
 

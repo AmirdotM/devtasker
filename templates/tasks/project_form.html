@@ -1,15 +1,12 @@
-<!-- templates/tasks/project_form.html -->
-<!-- Arr, the form fer projects—like a scroll to inscribe yer plans! Reusable fer create/update. -->
+<!-- templates/tasks/task_form.html -->
 {% extends 'base.html' %}
-
-{% block title %}{% if object %}Edit{% else %}Create{% endif %} Project{% endblock %}
-
+{% block title %}Create New Task{% endblock %}
 {% block content %}
-    <h1 class="mb-4">{% if object %}Edit Yer Project{% else %}Create a New Project{% endif %}</h1>
-    <form method="post">  <!-- POST to view, with CSRF -->
-        {% csrf_token %}
-        {{ form.as_p }}  <!-- Form as paragraphs; Bootstrap classes already in widgets -->
-        <button type="submit" class="btn btn-primary">Save, Arr!</button>
+    <h1 class="mb-4">Ahoy! Create a New Task, Matey!</h1>  <!-- Welcomin' header with flair -->
+    <form method="post">  # POST method—essential for submittin', like sendin' the orders
+        {% csrf_token %}  # Security token—arr, prevents cross-site forgeries, like a watchman on deck!
+        {{ form.as_p }}  # Renders form fields as paragraphs—Bootstrap classes make 'em pretty
+        <button type="submit" class="btn btn-primary">Save Task, Arr!</button>  # Submit button, the trigger!
     </form>
-    <a href="{% url 'project_list' %}" class="btn btn-secondary mt-2">Cancel</a>
+    <a href="{% url 'task_list' %}" class="btn btn-secondary mt-2">Cancel, Back to List</a>  # Escape hatch, like turnin' the ship around
 {% endblock %}
