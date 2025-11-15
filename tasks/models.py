@@ -25,7 +25,11 @@ class Project(models.Model):
 
     def __str__(self):
         return self.title
-
+    def save(self, *args, **kwargs):
+        if self.is_completed and self.completed_at is None:
+            from django.utils import timezone
+            self.completed_at = timezone.now()
+        super().save(*args, **kwargs)
 class Task(models.Model):
     """
     Updated Task model—like products in e-commerce!
@@ -51,3 +55,6 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"{self.author} on {self.task}"
+
+    class Meta:
+        ordering = ['-created_at']
