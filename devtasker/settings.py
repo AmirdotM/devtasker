@@ -63,7 +63,9 @@ TEMPLATES = [
 
 
 WSGI_APPLICATION = 'devtasker.wsgi.application'
-
+ACCOUNT_FORMS = {
+    'login': 'accounts.forms.CustomLoginForm',
+}
 
 DATABASES = {
     'default': {
