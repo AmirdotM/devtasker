@@ -61,3 +61,16 @@ class ProjectForm(forms.ModelForm):
         if len(title) < 3:
             raise forms.ValidationError("Too short, arr! Make it at least 3 letters, like a proper pirate's growl.")
         return title  # Return the cleaned title, ready for savin’
+    
+# tasks/forms.py or wherever your forms are
+from django import forms
+
+class LoginForm(forms.Form):  # or however allauth gives you the form
+    # allauth already uses crispy-forms compatible classes, but to be safe:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.update({
+                'class': 'form-control form-control-lg',
+                'placeholder': f"Enter yer {field.label.lower()}" if field.label else ''
+            })

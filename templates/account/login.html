@@ -31,7 +31,7 @@
                                     {% if field.label == "Login" %}Yer Username or Email{% elif field.label == "Password" %}Secret Code (Password){% else %}{{ field.label }}{% endif %}
                                 </label>
                                 
-                                {{ field|add_class:"form-control form-control-lg"|attr:"placeholder:Enter yer "|append:field.label|lower }}
+                                {{ field|attr:"class:form-control form-control-lg"|attr:"placeholder:Enter yer "|add:field.label|lower }}
                                 
                                 {% if field.help_text %}
                                     <small class="form-text text-muted">{{ field.help_text }}</small>
