@@ -14,3 +14,33 @@
     
     <a href="{% url 'task_list' %}" class="btn btn-secondary">Back to Tasks</a>
 {% endblock %}
+
+<script>
+    const projectId = "{{ project.id|default:'' }}";
+    const socket = new WebSocket((window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host + '/ws/project/' + projectId + '/');
+
+    socket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        if (data.type === 'task_update') {
+            const checkbox = document.getElementById('task-' + data.task_id);
+            if (checkbox) checkbox.checked = data.is_completed;
+        } else if (data.type === 'new_comment') {
+            // Add comment to DOM instantly—like magic!
+            const commentsDiv = document.getElementById('comments-' + data.comment.task_id);
+            const newComment = document.createElement('div');
+            newComment.innerHTML = `<strong>${data.comment.author}:</strong> ${data.comment.text}`;
+            commentsDiv.appendChild(newComment);
+        }
+    };
+
+    // Send task completion
+    document.querySelectorAll('.task-complete').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            socket.send(JSON.stringify({
+                'type': 'task_update',
+                'task_id': this.dataset.taskId,
+                'is_completed': this.checked
+            }));
+        });
+    });
+</script>

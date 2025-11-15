@@ -1,0 +1,90 @@
+<!-- templates/account/login.html -->
+<!-- Arr, this be the grand gangplank! Custom allauth login that extends yer base.html, 
+     looks sharp as a cutlass, and handles the ?next= redirect smoother than rum on ice. -->
+{% extends "base.html" %}
+
+{% block title %}Login – Board the Ship, Matey!{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+            <div class="card shadow-lg border-danger">
+                <div class="card-header bg-dark text-warning text-center py-4">
+                    <h2 class="mb-0">⚓ Ahoy! Come Aboard ⚓</h2>
+                    <p class="mb-0 mt-2">Login to plunder yer tasks 'n projects!</p>
+                </div>
+                
+                <div class="card-body p-5">
+                    <form class="login" method="POST" action="{% url 'account_login' %}">
+                        {% csrf_token %}
+                        
+                        <!-- This hidden field handles the ?next= magic so ye return where ye belong -->
+                        {% if redirect_field_value %}
+                        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+                        {% endif %}
+
+                        <!-- Render each field with Bootstrap love -->
+                        {% for field in form %}
+                            <div class="mb-4">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-bold text-danger">
+                                    {% if field.label == "Login" %}Yer Username or Email{% elif field.label == "Password" %}Secret Code (Password){% else %}{{ field.label }}{% endif %}
+                                </label>
+                                
+                                {{ field|add_class:"form-control form-control-lg"|attr:"placeholder:Enter yer "|append:field.label|lower }}
+                                
+                                {% if field.help_text %}
+                                    <small class="form-text text-muted">{{ field.help_text }}</small>
+                                {% endif %}
+                                
+                                {% if field.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in field.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <!-- Non-field errors (e.g. wrong credentials) -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <strong>Login, Arr!</strong>
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <p>
+                                New pirate on deck? 
+                                <a href="{% url 'account_signup' %}" class="text-warning fw-bold">Signup here</a>
+                            </p>
+                            <p>
+                                Forgot yer map? 
+                                <a href="{% url 'account_reset_password' %}" class="text-warning">Reset Password</a>
+                            </p>
+                        </div>
+                    </form>
+
+                    <!-- Social logins if ye ever enable 'em (Google, GitHub, etc.) -->
+                    {% if socialaccount.providers %}
+                        <hr class="bg-secondary">
+                        <p class="text-center text-muted">Or login with:</p>
+                        {% include "socialaccount/snippets/login_extra.html" %}
+                    {% endif %}
+                </div>
+
+                <div class="card-footer bg-black text-center text-warning py-3">
+                    <small>May fair winds fill yer sails!</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
