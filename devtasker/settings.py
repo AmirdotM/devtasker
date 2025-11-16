@@ -4,6 +4,7 @@ Arr, this be the ship’s helm—configurin’ auth, apps, and DB!
 """
 
 import os
+from pathlib import Path
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -147,11 +148,12 @@ LOGIN_REDIRECT_URL = '/'  # Redirect after login—back to the main deck
 LOGOUT_REDIRECT_URL = '/'  # After logout—same, like washin’ ashore after a voyage
 
 
-STATIC_URL = '/static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'   # <-- this is the important one
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [
-    BASE_DIR / 'static',   # only if you have a local /static folder with custom files
+    os.path.join(BASE_DIR, 'static'),
 ]
 
 
