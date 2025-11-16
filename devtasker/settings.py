@@ -146,11 +146,13 @@ ACCOUNT_EMAIL_VERIFICATION = os.getenv('ACCOUNT_EMAIL_VERIFICATION', 'none')  # 
 LOGIN_REDIRECT_URL = '/'  # Redirect after login—back to the main deck
 LOGOUT_REDIRECT_URL = '/'  # After logout—same, like washin’ ashore after a voyage
 
-# Static files setup—Render serves from STATIC_ROOT after collectstatic
-STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # Where collectstatic dumps the files, like a treasure hoard
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]  # Yer app's static dirs, if any—like extra chests of gold
 
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'   # <-- this is the important one
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',   # only if you have a local /static folder with custom files
+]
 
 
 CELERY_BROKER_URL = os.getenv('REDIS_URL', 'redis://redis:6379/0')  # Local Docker or Render Redis
