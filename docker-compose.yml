@@ -1,3 +1,4 @@
+
 services:
   web:
     build: .
@@ -21,7 +22,25 @@ services:
              python manage.py migrate &&
              python manage.py runserver 0.0.0.0:8000"
     restart: on-failure
+  redis:
+    image: redis:7
 
+  celery:
+      build: .
+      command: celery -A devtasker worker -l info
+      volumes:
+        - .:/app
+      depends_on:
+        - redis
+        - web
+
+  celery-beat:
+    build: .
+    command: celery -A devtasker beat -l info
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
   db:
     image: postgres:13
     environment:

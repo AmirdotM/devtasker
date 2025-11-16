@@ -150,3 +150,22 @@ LOGOUT_REDIRECT_URL = '/'  # After logout—same, like washin’ ashore after a 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # Where collectstatic dumps the files, like a treasure hoard
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]  # Yer app's static dirs, if any—like extra chests of gold
+
+
+
+CELERY_BROKER_URL = os.getenv('REDIS_URL', 'redis://redis:6379/0')  # Local Docker or Render Redis
+CELERY_RESULT_BACKEND = CELERY_BROKER_URL
+CELERY_ACCEPT_CONTENT = ['json']
+
+from celery.schedules import crontab
+
+CELERY_BEAT_SCHEDULE = {
+    'daily-task-reminders': {
+        'task': 'tasks.tasks.send_due_task_reminders',
+        'schedule': crontab(hour=20, minute=0),  # 8 PM daily
+    },
+    'weekly-report': {
+        'task': 'tasks.tasks.send_weekly_report',
+        'schedule': crontab(hour=8, minute=0, day_of_week=1),  # Monday 8 AM
+    },
+}
