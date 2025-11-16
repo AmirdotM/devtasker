@@ -10,3 +10,4 @@ channels-redis==4.2.0
 daphne==4.1.2 # ASGI server, replaces runserver in prod 
 redis==5.0.8
 celery
+whitenoise==6.7.0
