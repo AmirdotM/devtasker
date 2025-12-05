@@ -5,6 +5,7 @@ services:
     ports:
       - "8000:8000"
     environment:
+      - PORT=8000
       - DB_NAME=devtasker_db
       - DB_USER=devtasker_user
       - DB_PASSWORD=devtasker_pass

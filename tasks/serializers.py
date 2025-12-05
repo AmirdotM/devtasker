@@ -1,13 +1,13 @@
+"""Serializers for the `tasks` app."""
+
 from rest_framework import serializers
 from .models import Task
-from accounts.models import User
+
 
 class TaskSerializer(serializers.ModelSerializer):
-    """
-    Converts Task models to JSON for APIs.
-    Why? Serializers handle data validation and transformation.
-    """
-    owner = serializers.ReadOnlyField(source='owner.username')  # Show username, not ID
+    """Serializer for Task model used by the API."""
+    # Represent the owner by username (read-only).
+    owner = serializers.ReadOnlyField(source='owner.username')
 
     class Meta:
         model = Task

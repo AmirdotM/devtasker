@@ -1,9 +1,11 @@
-"""
-Arr, the WebSocket routin'—like signal flags tellin' consumers where to listen!
+"""WebSocket routing for the `tasks` app.
+
+Defines channel routes used by ASGI consumers. Each project has a
+dedicated channel path for real-time updates.
 """
 from django.urls import path
-from . import consumers  # Our consumer crew—comin' next
+from . import consumers
 
 websocket_urlpatterns = [
-    path('ws/project/<int:project_id>/', consumers.ProjectConsumer.as_asgi()),  # One channel per project—like a private tavern
+    path('ws/project/<int:project_id>/', consumers.ProjectConsumer.as_asgi()),
 ]

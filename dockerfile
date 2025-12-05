@@ -20,5 +20,6 @@ COPY . .
 # Make release script executable—arr, prepare the cannons!
 RUN chmod +x release.sh
 
-# Run release script, then Gunicorn
-CMD ["python manage.py makemigrations && python manage.py migrate && ./release.sh && gunicorn --workers 3 --bind 0.0.0.0:$PORT devtasker.wsgi:application"]
+# Run release script, database migrations, then start Gunicorn.
+# Use a shell form so complex combined commands and environment expansion work.
+CMD ["sh", "-c", "python manage.py makemigrations && python manage.py migrate && ./release.sh && gunicorn --workers 3 --bind 0.0.0.0:${PORT:-8000} devtasker.wsgi:application"]

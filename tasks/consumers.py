@@ -4,23 +4,26 @@ from asgiref.sync import sync_to_async
 from .models import Task, Comment  # We'll add Comment model in a sec
 
 class ProjectConsumer(AsyncWebsocketConsumer):
-    """
-    Arr, the live collaborator—like a parrot relayin' messages across the fleet!
-    Why async? Handles many connections smooth as rum, no blockin' the crew.
+    """ASGI consumer for project-based WebSocket collaboration.
+
+    This consumer manages a group channel per project and handles two
+    primary message types from the frontend: `task_update` and `comment`.
+    Database operations are executed via `sync_to_async` because Django's
+    ORM is synchronous.
     """
     async def connect(self):
         self.project_id = self.scope['url_route']['kwargs']['project_id']
         self.room_group_name = f'project_{self.project_id}'
-
-        # Join project group—like raisin' yer flag in the tavern
+        # Join the channel group for this project so this connection will
+        # receive broadcast messages for project updates.
         await self.channel_layer.group_add(
             self.room_group_name,
             self.channel_name
         )
-        await self.accept()  # Accept connection, arr!
+        await self.accept()
 
     async def disconnect(self, close_code):
-        # Leave the tavern when ye sail away
+        # Remove this connection from the project group on disconnect.
         await self.channel_layer.group_discard(
             self.room_group_name,
             self.channel_name
@@ -34,10 +37,10 @@ class ProjectConsumer(AsyncWebsocketConsumer):
         if message_type == 'task_update':
             task_id = data['task_id']
             is_completed = data['is_completed']
-            # Update task in DB (sync_to_async 'cause DB be sync)
+            # Update the task record in the database.
             await sync_to_async(Task.objects.filter(pk=task_id).update)(is_completed=is_completed)
 
-            # Broadcast to group—like shoutin' across the deck
+            # Broadcast the update to all group members.
             await self.channel_layer.group_send(
                 self.room_group_name,
                 {
@@ -51,7 +54,7 @@ class ProjectConsumer(AsyncWebsocketConsumer):
             task_id = data['task_id']
             user = self.scope["user"]
 
-            # Save comment
+            # Persist the comment and broadcast it to the group.
             comment = await sync_to_async(Comment.objects.create)(
                 task_id=task_id,
                 author=user,
@@ -71,7 +74,7 @@ class ProjectConsumer(AsyncWebsocketConsumer):
                 }
             )
 
-    # Receive from group—like hearin' the shout
+    # Handlers for messages sent to the group
     async def task_update(self, event):
         await self.send(text_data=json.dumps({
             'type': 'task_update',

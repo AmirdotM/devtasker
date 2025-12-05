@@ -1,13 +1,21 @@
-# tasks/forms.py
-from django import forms
-from .models import *
+"""Forms for the `tasks` application.
 
-# tasks/forms.py  # ... existin' imports ...
+Contains model forms for Task and Project and a lightweight LoginForm
+that applies consistent widget classes. Project/Task forms include
+Bootstrap-compatible widgets and optional user-based filtering for
+project choices.
+"""
+
+from django import forms
+from .models import Project, Task
+
 
 class TaskForm(forms.ModelForm):
-    """
-    Form for Task—validates like a strict lookout!
-    Why? Bootstrap widgets for style, custom init for filterin' projects by user.
+    """ModelForm for creating and editing Task instances.
+
+    If the view passes a `user` keyword argument during form construction,
+    the `project` field's queryset will be limited to projects owned by
+    that user.
     """
     class Meta:
         model = Task
@@ -21,56 +29,52 @@ class TaskForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        """
-        Arr, custom init—filters project choices to user's own, like hidin' foreign maps!
-        Why? Passed 'user' from view's get_form_kwargs, ensures ownership in dropdown.
-        """
-        user = kwargs.pop('user', None)  # Grab user from view, like catchin' a thrown rope
+        user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
         if user:
-            self.fields['project'].queryset = Project.objects.filter(owner=user)  # Only yers, arr!
-from django import forms
-from .models import Project  # Import our Project model, like summonin’ the ship from the harbor
+            # Limit project choices to those owned by the requesting user.
+            self.fields['project'].queryset = Project.objects.filter(owner=user)
+
 
 class ProjectForm(forms.ModelForm):
-    """
-    Arr, a ModelForm for Project—like a magic quill that turns model fields into HTML inputs!
-    Why? Saves us writin’ manual validation, auto-handlin’ types and errors like a clever parrot recitin’ the code.
+    """ModelForm for Project instances.
+
+    User-facing `labels` and `help_texts` remain as originally authored.
+    Validation ensures the title meets a minimal length requirement.
     """
     class Meta:
-        model = Project  # Ties to the Project model, arr—fetchin’ fields like haulin’ in a net o’ fish
-        fields = ['title', 'description']  # Just these for the user—owner be auto-set in the view, keepin’ it secure like locked rum
-        widgets = {  # Add Bootstrap classes for style, makin’ the form pretty as a polished cutlass
-            'title': forms.TextInput(attrs={'class': 'form-control'}),  # Text input with Bootstrap flair—wide and ready for typin’
-            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),  # Textarea for longer yarns, limited rows to keep it tidy
+        model = Project
+        fields = ['title', 'description']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
-        labels = {  # Custom labels, like namin’ the sails for clarity
+        labels = {
             'title': 'Project Title, Matey!',
             'description': 'Description – Spill Yer Plan!',
         }
-        help_texts = {  # Hints like whispers from the wind, guidin’ the user
+        help_texts = {
             'title': 'Give it a name worthy o’ legend, arr!',
             'description': 'Detail yer grand scheme—be as wordy as a sea tale!',
         }
-        error_messages = {  # Custom errors, like a captain's scoldin’ for mistakes
+        error_messages = {
             'title': {'required': 'No title? Thats like a ship without a name—fix it, swab!'},
         }
 
-    def clean_title(self):  # Custom clean for title—like scrubbin’ the deck for uniqueness or length
+    def clean_title(self):
         title = self.cleaned_data.get('title')
-        if len(title) < 3:
-            raise forms.ValidationError("Too short, arr! Make it at least 3 letters, like a proper pirate's growl.")
-        return title  # Return the cleaned title, ready for savin’
-    
-# tasks/forms.py or wherever your forms are
-from django import forms
+        if title and len(title) < 3:
+            raise forms.ValidationError("Title must be at least 3 characters long.")
+        return title
 
-class LoginForm(forms.Form):  # or however allauth gives you the form
-    # allauth already uses crispy-forms compatible classes, but to be safe:
+
+class LoginForm(forms.Form):
+    """Simple form wrapper that applies consistent widget attributes."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs.update({
                 'class': 'form-control form-control-lg',
-                'placeholder': f"Enter yer {field.label.lower()}" if field.label else ''
+                'placeholder': f"Enter {field.label}" if field.label else ''
             })
